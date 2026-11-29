@@ -15,7 +15,7 @@ export type Work = {
 };
 
 export const works: Work[] = [
-  // 上下水道 ×3（新しいものを先頭に追加し、古いものは外す）
+  // 上下水道（新しいものを先頭に追加。4件以上は /works でスライド表示）
   {
     id: 'water-004',
     title: '上水道導配水管敷設替工事',
@@ -53,6 +53,19 @@ export const works: Work[] = [
     scope: '取付管設置・本管接続',
     description: '準備中',
     image: '/images/works/water-02.jpg',
+    imageReady: true,
+  },
+  {
+    id: 'water-003',
+    title: '住宅給水管引込工事',
+    category: 'water',
+    categoryLabel: '上下水道',
+    client: '準備中',
+    location: '本庄市内',
+    year: '2025',
+    scope: '給水管引込・本管接続',
+    description: '準備中',
+    image: '/images/works/water-03.jpg',
     imageReady: true,
   },
   // 空調 ×3

@@ -12,6 +12,12 @@ const categories = [
   { value: 'sanitary', label: '衛生' },
 ];
 
+// カテゴリごとの行（works.ts の並び順＝新しい順。先頭3件が初期表示）
+const rows = categories
+  .filter((c) => c.value !== 'all')
+  .map((c) => ({ ...c, items: works.filter((w) => w.category === c.value) }))
+  .filter((r) => r.items.length > 0);
+
 const locationCounts = works.reduce<Record<string, number>>((acc, w) => {
   if (w.location && w.location !== '準備中') {
     acc[w.location] = (acc[w.location] ?? 0) + 1;
@@ -62,27 +68,46 @@ const locationSummary = Object.entries(locationCounts)
         ))}
       </div>
 
-      <div id="works-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-        {works.map((w, i) => (
-          <article class="work-item reveal group" data-category={w.category} style={`transition-delay: ${(i % 3) * 80}ms`}>
-            <div class="aspect-[4/3] bg-[#f5f5f7] rounded-2xl overflow-hidden mb-5 relative">
-              {w.imageReady && w.image ? (
-                <img src={w.image} alt={`${w.title} - ${w.location} (${w.year}年) | 加納設備株式会社の施工事例`} loading="lazy" class="absolute inset-0 w-full h-full object-cover" />
-              ) : (
-                <div class="absolute inset-0 flex items-center justify-center text-[#1d1d1f] text-xs">施工写真</div>
-              )}
-              <span class="absolute top-4 left-4 px-3 py-1 bg-white/95 text-[#1d1d1f] text-[11px] font-bold tracking-wider rounded-full">
-                {w.categoryLabel}
-              </span>
-              <span class="absolute top-4 right-4 px-3 py-1 bg-[#1d1d1f]/80 text-white text-[11px] font-bold rounded-full backdrop-blur">
-                {w.year}
-              </span>
+      <div id="works-rows" class="space-y-16 lg:space-y-20">
+        {rows.map((row) => (
+          <div class="work-row reveal" data-category={row.value}>
+            <div class="flex items-end justify-between mb-6">
+              <h2 class="text-2xl lg:text-3xl font-bold text-[#1d1d1f]">
+                {row.label}<span class="ml-3 text-sm font-medium text-[#1d1d1f]/60">{row.items.length}件</span>
+              </h2>
+              <div class="slider-nav flex gap-2" hidden>
+                <button type="button" class="slide-prev w-11 h-11 rounded-full border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center hover:border-[#1d1d1f] hover:bg-[#f5f5f7] transition disabled:opacity-30 disabled:pointer-events-none" aria-label={`${row.label}の前の事例`}>
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+                </button>
+                <button type="button" class="slide-next w-11 h-11 rounded-full border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center hover:border-[#1d1d1f] hover:bg-[#f5f5f7] transition disabled:opacity-30 disabled:pointer-events-none" aria-label={`${row.label}の次の事例`}>
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+                </button>
+              </div>
             </div>
-            <p class="text-xs text-[#1d1d1f] mb-1">{w.year} ／ {w.location}</p>
-            <h3 class="text-lg font-bold text-[#1d1d1f] leading-snug group-hover:text-[#0066cc] transition">
-              {w.title}
-            </h3>
-          </article>
+            <div class="slider-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
+              {row.items.map((w) => (
+                <article class="work-item group shrink-0 snap-start w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
+                  <div class="aspect-[4/3] bg-[#f5f5f7] rounded-2xl overflow-hidden mb-5 relative">
+                    {w.imageReady && w.image ? (
+                      <img src={w.image} alt={`${w.title} - ${w.location} (${w.year}年) | 加納設備株式会社の施工事例`} loading="lazy" class="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <div class="absolute inset-0 flex items-center justify-center text-[#1d1d1f] text-xs">施工写真</div>
+                    )}
+                    <span class="absolute top-4 left-4 px-3 py-1 bg-white/95 text-[#1d1d1f] text-[11px] font-bold tracking-wider rounded-full">
+                      {w.categoryLabel}
+                    </span>
+                    <span class="absolute top-4 right-4 px-3 py-1 bg-[#1d1d1f]/80 text-white text-[11px] font-bold rounded-full backdrop-blur">
+                      {w.year}
+                    </span>
+                  </div>
+                  <p class="text-xs text-[#1d1d1f] mb-1">{w.year} ／ {w.location}</p>
+                  <h3 class="text-lg font-bold text-[#1d1d1f] leading-snug group-hover:text-[#0066cc] transition">
+                    {w.title}
+                  </h3>
+                </article>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
 
@@ -110,9 +135,14 @@ const locationSummary = Object.entries(locationCounts)
   </section>
 </Layout>
 
+<style>
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+</style>
+
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const items = document.querySelectorAll<HTMLElement>('.work-item');
+  const rowEls = document.querySelectorAll<HTMLElement>('.work-row');
   const empty = document.getElementById('empty-msg');
   const VALID = ['all', 'water', 'air', 'gas', 'fire', 'sanitary'] as const;
 
@@ -120,12 +150,12 @@ const locationSummary = Object.entries(locationCounts)
     buttons.forEach((b) => b.dataset.active = (b.dataset.filter === filter) ? 'true' : 'false');
 
     let visible = 0;
-    items.forEach((item) => {
-      const cat = item.dataset.category;
-      const show = filter === 'all' || cat === filter;
-      item.style.display = show ? '' : 'none';
+    rowEls.forEach((row) => {
+      const show = filter === 'all' || row.dataset.category === filter;
+      row.style.display = show ? '' : 'none';
       if (show) visible++;
     });
+    updateSliders();
     if (empty) empty.classList.toggle('hidden', visible > 0);
 
     if (updateHash) {
@@ -133,6 +163,35 @@ const locationSummary = Object.entries(locationCounts)
       history.replaceState(null, '', window.location.pathname + newHash);
     }
   }
+
+  // スライダー: 表示枠より多い行だけ矢印を出す
+  function updateSlider(row: HTMLElement) {
+    const track = row.querySelector<HTMLElement>('.slider-track');
+    const nav = row.querySelector<HTMLElement>('.slider-nav');
+    const prev = row.querySelector<HTMLButtonElement>('.slide-prev');
+    const next = row.querySelector<HTMLButtonElement>('.slide-next');
+    if (!track || !nav || !prev || !next) return;
+    const overflow = track.scrollWidth > track.clientWidth + 2;
+    nav.hidden = !overflow;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+  }
+  function updateSliders() {
+    rowEls.forEach((row) => { if (row.style.display !== 'none') updateSlider(row); });
+  }
+  rowEls.forEach((row) => {
+    const track = row.querySelector<HTMLElement>('.slider-track');
+    if (!track) return;
+    const step = () => {
+      const card = track.querySelector<HTMLElement>('.work-item');
+      return card ? card.offsetWidth + parseFloat(getComputedStyle(track).columnGap || '24') : track.clientWidth;
+    };
+    row.querySelector('.slide-prev')?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    row.querySelector('.slide-next')?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', () => updateSlider(row), { passive: true });
+  });
+  window.addEventListener('resize', updateSliders);
+  updateSliders();
 
   function filterFromHash(): string {
     const h = window.location.hash.replace('#', '');
