@@ -75,15 +75,8 @@ const locationSummary = Object.entries(locationCounts)
               <h2 class="text-2xl lg:text-3xl font-bold text-[#1d1d1f]">
                 {row.label}<span class="ml-3 text-sm font-medium text-[#1d1d1f]/60">{row.items.length}件</span>
               </h2>
-              <div class="slider-nav flex gap-2" hidden>
-                <button type="button" class="slide-prev w-11 h-11 rounded-full border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center hover:border-[#1d1d1f] hover:bg-[#f5f5f7] transition disabled:opacity-30 disabled:pointer-events-none" aria-label={`${row.label}の前の事例`}>
-                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-                </button>
-                <button type="button" class="slide-next w-11 h-11 rounded-full border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center hover:border-[#1d1d1f] hover:bg-[#f5f5f7] transition disabled:opacity-30 disabled:pointer-events-none" aria-label={`${row.label}の次の事例`}>
-                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
-                </button>
-              </div>
             </div>
+            <div class="relative">
             <div class="slider-track flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar">
               {row.items.map((w) => (
                 <article class="work-item group shrink-0 snap-start w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
@@ -106,6 +99,15 @@ const locationSummary = Object.entries(locationCounts)
                   </h3>
                 </article>
               ))}
+            </div>
+            <div class="slider-nav" hidden>
+              <button type="button" class="slide-prev absolute z-10 left-2 lg:-left-5 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 shadow-[0_2px_12px_rgba(0,0,0,0.18)] border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center hover:bg-white hover:scale-105 transition disabled:opacity-0 disabled:pointer-events-none" aria-label={`${row.label}の前の事例`}>
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+              </button>
+              <button type="button" class="slide-next absolute z-10 right-2 lg:-right-5 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 shadow-[0_2px_12px_rgba(0,0,0,0.18)] border border-[#d2d2d7] text-[#1d1d1f] flex items-center justify-center hover:bg-white hover:scale-105 transition disabled:opacity-0 disabled:pointer-events-none" aria-label={`${row.label}の次の事例`}>
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+              </button>
+            </div>
             </div>
           </div>
         ))}
@@ -173,6 +175,8 @@ const locationSummary = Object.entries(locationCounts)
     if (!track || !nav || !prev || !next) return;
     const overflow = track.scrollWidth > track.clientWidth + 2;
     nav.hidden = !overflow;
+    const img = track.querySelector<HTMLElement>('.work-item > div');
+    if (img) { const top = `${img.offsetHeight / 2}px`; prev.style.top = top; next.style.top = top; }
     prev.disabled = track.scrollLeft <= 2;
     next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
   }
